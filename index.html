@@ -5,28 +5,203 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Flappy Bird</title>
   <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
     body {
       margin: 0;
-      background-color: #111;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       height: 100vh;
       overflow: hidden;
     }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #facc15;
+      text-shadow: 0 3px 0 #b45309, 0 6px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .game-container {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 0 3px #334155;
+      background-color: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
     canvas {
       display: block;
       border: 0;
+      outline: none;
+    }
+
+    /* Overlay Menu */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.6rem;
+      color: #fff;
+    }
+
+    .overlay p {
+      margin: 0 0 24px 0;
+      font-size: 0.95rem;
+      color: #94a3b8;
+    }
+
+    .play-btn {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #15803d, 0 8px 20px rgba(34, 197, 94, 0.4);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .play-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    .play-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    .play-btn:disabled {
+      background: #475569;
+      box-shadow: 0 4px 0 #334155;
+      cursor: wait;
+    }
+
+    /* Footer Controls Bar */
+    .controls-bar {
+      margin-top: 16px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .key-badge {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 3px 8px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .fs-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+
+    .fs-btn:hover {
+      background: #334155;
     }
   </style>
 </head>
 <body>
-  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+
+  <div class="header">
+    <h1>Flappy Bird</h1>
+  </div>
+
+  <div class="game-container" id="game-container">
+    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+
+    <div class="overlay" id="menu-overlay">
+      <h2 id="status-title">Loading Game...</h2>
+      <p id="status-sub">Preparing WebAssembly engine</p>
+      <button class="play-btn" id="play-btn" disabled>PLAY</button>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <span>Flap: <span class="key-badge">Space</span> or <span class="key-badge">Click</span></span>
+    <button class="fs-btn" id="fs-btn">⛶ Fullscreen</button>
+  </div>
+
   <script>
+    const canvas = document.getElementById('canvas');
+    const overlay = document.getElementById('menu-overlay');
+    const playBtn = document.getElementById('play-btn');
+    const statusTitle = document.getElementById('status-title');
+    const statusSub = document.getElementById('status-sub');
+    const fsBtn = document.getElementById('fs-btn');
+
     var Module = {
-      canvas: document.getElementById('canvas')
+      canvas: canvas,
+      onRuntimeInitialized: function () {
+        statusTitle.textContent = "Ready to Fly!";
+        statusSub.textContent = "Avoid the pipes and beat your high score";
+        playBtn.disabled = false;
+      }
     };
+
+    playBtn.addEventListener('click', () => {
+      overlay.classList.add('hidden');
+      canvas.focus();
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        canvas.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    });
   </script>
-  <script src="output.js"></script>
+  <script src="index.js"></script>
 </body>
 </html>
